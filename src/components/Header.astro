@@ -1,0 +1,80 @@
+---
+import { SITE, NAV } from '../site.config';
+const path = Astro.url.pathname;
+const isActive = (href: string) => path === href || path.startsWith(href);
+---
+
+<header class="site-header wrap">
+  <a class="wordmark" href="/" aria-label={`${SITE.name}, home`}>
+    <span class="wordmark-name">{SITE.name}</span>
+    <span class="wordmark-pub">{SITE.publication}</span>
+  </a>
+  <nav aria-label="Main">
+    <ul>
+      {NAV.map((item) => (
+        <li>
+          <a href={item.href} aria-current={isActive(item.href) ? 'page' : undefined}>
+            {item.label}
+          </a>
+        </li>
+      ))}
+    </ul>
+  </nav>
+</header>
+
+<style>
+  .site-header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem 2rem;
+    flex-wrap: wrap;
+    padding-block: 1.6rem 1.2rem;
+  }
+  .wordmark {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.6rem;
+    text-decoration: none;
+    color: var(--green);
+  }
+  .wordmark-name {
+    font-family: var(--serif);
+    font-size: 1.6rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+  .wordmark-pub {
+    font-family: var(--serif);
+    font-style: italic;
+    font-size: 1.05rem;
+    color: var(--brass);
+  }
+  nav ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.4rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    font-family: var(--sans);
+    font-size: 0.95rem;
+  }
+  nav a {
+    color: var(--ink-soft);
+    text-decoration: none;
+    padding-block: 0.2rem;
+  }
+  nav a:hover { color: var(--green); }
+  nav a[aria-current='page'] {
+    color: var(--green);
+    text-decoration: underline;
+    text-decoration-color: var(--brass);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.35em;
+  }
+  @media (max-width: 40rem) {
+    .site-header { padding-block: 1.1rem 0.6rem; }
+    nav ul { gap: 0.25rem 1rem; font-size: 0.9rem; }
+  }
+</style>

@@ -1,0 +1,141 @@
+---
+import { getEntry, render } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import { SITE } from '../site.config';
+import { CV } from '../data/cv';
+
+const page = await getEntry('pages', 'about');
+if (!page) throw new Error('Missing src/content/pages/about.md');
+const { Content } = await render(page);
+
+const sections = [
+  { title: 'Education', rows: CV.education },
+  { title: 'Work', rows: CV.experience },
+  { title: 'Organisations', rows: CV.organisations },
+  { title: 'Certifications', rows: CV.certifications },
+].filter((s) => s.rows.length > 0);
+
+const contact = [
+  { href: SITE.email ? `mailto:${SITE.email}` : '', label: SITE.email || 'Email' },
+  { href: SITE.linkedin, label: 'LinkedIn' },
+  { href: SITE.github, label: 'GitHub' },
+  { href: SITE.x, label: 'X' },
+].filter((c) => c.href);
+---
+
+<Base title="About" description={page.data.description}>
+  <div class="wrap page">
+    <h1>About</h1>
+
+    <div class="layout">
+      <div class="story prose">
+        <Content />
+      </div>
+
+      <aside class="record sans" aria-labelledby="record-title">
+        <h2 id="record-title">The record</h2>
+        {sections.map((s) => (
+          <section>
+            <h3>{s.title}</h3>
+            <ul>
+              {s.rows.map((r: { what: string; where: string; when: string; note?: string }) => (
+                <li>
+                  <span class="what">{r.what}</span>
+                  <span class="where">{r.where}</span>
+                  <span class="when">{r.when}</span>
+                  {r.note && <span class="note">{r.note}</span>}
+                </li>
+              ))}
+            </ul>
+          </section>
+        ))}
+        {SITE.cv && <p><a class="cv" href={SITE.cv}>Download CV (PDF)</a></p>}
+
+        <section id="contact">
+          <h3>Contact</h3>
+          <p class="contact-copy">I read every message. Questions, corrections and disagreements are all welcome.</p>
+          <ul class="contact">
+            {contact.map((c) => <li><a href={c.href}>{c.label}</a></li>)}
+          </ul>
+        </section>
+      </aside>
+    </div>
+  </div>
+</Base>
+
+<style>
+  .page { padding-top: clamp(2rem, 6vw, 4.5rem); }
+  h1 {
+    margin: 0;
+    font-size: var(--step-4);
+    font-weight: 400;
+    letter-spacing: -0.025em;
+  }
+  .layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 20rem;
+    gap: 3rem 5rem;
+    margin-top: 2.5rem;
+  }
+
+  /* The story is a sequence, so its chapters are numbered. */
+  .story { counter-reset: chapter; }
+  .story :global(h2) {
+    counter-increment: chapter;
+    font-size: var(--step-2);
+    font-weight: 400;
+  }
+  .story :global(h2:first-child) { margin-top: 0; }
+  .story :global(h2)::before {
+    content: 'Chapter ' counter(chapter);
+    display: block;
+    margin-bottom: 0.35rem;
+    font-family: var(--sans);
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--red);
+    letter-spacing: 0;
+  }
+
+  .record {
+    border-top: 1px solid var(--green);
+    padding-top: 1rem;
+    font-size: 0.95rem;
+    align-self: start;
+    position: sticky;
+    top: 2rem;
+  }
+  .record h2 {
+    margin: 0 0 1rem;
+    font-size: var(--step-1);
+    font-style: italic;
+    font-weight: 400;
+  }
+  .record section + section { margin-top: 1.4rem; }
+  .record h3 {
+    margin: 0 0 0.4rem;
+    font-family: var(--sans);
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--brass);
+    letter-spacing: 0;
+  }
+  .record ul { list-style: none; margin: 0; padding: 0; }
+  .record li {
+    display: grid;
+    padding-block: 0.5rem;
+    border-bottom: 1px solid var(--rule);
+  }
+  .what { font-weight: 600; color: var(--ink); }
+  .where { color: var(--ink-soft); }
+  .when { color: var(--ink-faint); font-size: 0.85rem; font-variant-numeric: tabular-nums; }
+  .note { margin-top: 0.25rem; color: var(--ink-soft); font-size: 0.88rem; }
+  .cv { font-weight: 600; }
+  .contact-copy { margin: 0 0 0.4rem; color: var(--ink-soft); }
+  .contact li { padding-block: 0.35rem; }
+
+  @media (max-width: 56rem) {
+    .layout { grid-template-columns: 1fr; }
+    .record { position: static; }
+  }
+</style>

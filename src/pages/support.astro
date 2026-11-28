@@ -1,0 +1,57 @@
+---
+import Base from '../layouts/Base.astro';
+import Newsletter from '../components/Newsletter.astro';
+import { SITE } from '../site.config';
+---
+
+<Base title="Support this work" description="Ways to support the writing on this site.">
+  <div class="wrap page">
+    <h1>Support this work</h1>
+    <div class="prose body">
+      <p>Everything here is free to read and will stay that way. If it's been useful to you, there are a few ways to help it grow.</p>
+
+      <h2>Read and share</h2>
+      <p>The most valuable thing you can do costs nothing: send an entry to one person who'd enjoy it, or share it on LinkedIn.</p>
+
+      <h2>Subscribe</h2>
+      <p>Getting new entries by email is the best way to follow along, and it tells me what's worth writing more of.</p>
+
+      {SITE.kofi && (
+        <>
+          <h2>Buy me a coffee</h2>
+          <p>Tips go towards books, data subscriptions and the time it takes to do research properly.</p>
+          <p><a class="button sans" href={`https://ko-fi.com/${SITE.kofi}`} target="_blank" rel="noopener">Support on Ko-fi</a></p>
+        </>
+      )}
+
+      <h2>Work together</h2>
+      <p>
+        I'm open to research projects, company and market analysis, and conversations with people in finance.
+        {SITE.email ? <> Write to me at <a href={`mailto:${SITE.email}`}>{SITE.email}</a>.</> : <> You can reach me through the <a href="/about/#contact">contact details</a>.</>}
+      </p>
+    </div>
+    <div class="nl"><Newsletter /></div>
+  </div>
+</Base>
+
+<style>
+  .page { padding-top: clamp(2rem, 6vw, 4.5rem); }
+  h1 {
+    margin: 0;
+    font-size: var(--step-4);
+    font-weight: 400;
+    letter-spacing: -0.025em;
+  }
+  .body { margin-top: 2rem; }
+  .button {
+    display: inline-block;
+    color: var(--paper);
+    background: var(--green);
+    text-decoration: none;
+    padding: 0.7rem 1.15rem;
+    border-radius: 3px;
+    font-weight: 600;
+    font-size: 1rem;
+  }
+  .nl { margin-top: 4rem; }
+</style>

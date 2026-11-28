@@ -1,0 +1,28 @@
+# Your bookshelf. status: reading | read | queue
+# `take` = one honest line on what the book taught you (shown under the title).
+# `asin` = Amazon ISBN-10/ASIN; with SITE.amazonTag set it becomes an affiliate link.
+- id: chip-war
+  title: Chip War
+  author: Chris Miller
+  status: queue
+  topic: technology
+- id: barbarians-at-the-gate
+  title: Barbarians at the Gate
+  author: Bryan Burrough and John Helyar
+  status: queue
+  topic: corporate-finance
+- id: prisoners-of-geography
+  title: Prisoners of Geography
+  author: Tim Marshall
+  status: queue
+  topic: geopolitics
+- id: the-intelligent-investor
+  title: The Intelligent Investor
+  author: Benjamin Graham
+  status: queue
+  topic: markets
+- id: thinking-fast-and-slow
+  title: Thinking, Fast and Slow
+  author: Daniel Kahneman
+  status: queue
+  topic: psychology

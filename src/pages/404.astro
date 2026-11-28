@@ -1,0 +1,16 @@
+---
+import Base from '../layouts/Base.astro';
+---
+
+<Base title="Page not found">
+  <div class="wrap page">
+    <h1>This page isn't in the index.</h1>
+    <p class="lede">It may have moved or never existed. Try the <a href="/topics/">index</a> or the <a href="/writing/">list of all writing</a>.</p>
+  </div>
+</Base>
+
+<style>
+  .page { padding-top: clamp(3rem, 10vw, 7rem); }
+  h1 { margin: 0; font-size: var(--step-4); font-weight: 400; letter-spacing: -0.025em; max-width: 16ch; }
+  .lede { margin-top: 1.2rem; font-size: var(--step-1); color: var(--ink-soft); max-width: 34rem; }
+</style>

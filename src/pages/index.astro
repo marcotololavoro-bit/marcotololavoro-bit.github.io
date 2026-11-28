@@ -1,0 +1,168 @@
+---
+import { getEntry } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import TopicIndex from '../components/TopicIndex.astro';
+import PostList from '../components/PostList.astro';
+import Newsletter from '../components/Newsletter.astro';
+import { SITE } from '../site.config';
+import { getPosts, formatDate } from '../lib/posts';
+
+const posts = (await getPosts()).slice(0, 5);
+const now = await getEntry('pages', 'now');
+// First real item of the Now page, shown on the home page.
+const nowLines = (now?.body ?? '')
+  .split('\n')
+  .filter((l) => l.startsWith('**'))
+  .slice(0, 3)
+  .map((l) => {
+    const m = l.match(/^\*\*(.+?)\*\*\s*(.*)$/);
+    return { label: m?.[1].replace(/\.$/, '') ?? '', text: (m?.[2] ?? l).replace(/\[(.+?)\]\(.+?\)/g, '$1') };
+  });
+---
+
+<Base>
+  <section class="hero wrap">
+    <div class="hero-text">
+      <h1>I study finance and try to understand everything else.</h1>
+      <p class="lede">
+        I'm {SITE.name}, an economics and finance student in Turin. This is my commonplace book: essays, notes and company analyses, written in public and kept up to date as I learn.
+      </p>
+      <p class="actions sans">
+        <a class="primary" href="/writing/">Read the writing</a>
+        <a href="/about/">About me</a>
+        {SITE.cv && <a href={SITE.cv}>Download CV</a>}
+      </p>
+    </div>
+    {now && (
+      <aside class="now" aria-labelledby="now-title">
+        <h2 id="now-title" class="sans">Now</h2>
+        <dl>
+          {nowLines.map((l) => (
+            <div>
+              <dt>{l.label}</dt>
+              <dd>{l.text}</dd>
+            </div>
+          ))}
+        </dl>
+        <p class="now-foot sans">
+          <a href="/now/">Everything I'm working on</a>
+          {now.data.updated && <span>Updated {formatDate(now.data.updated)}</span>}
+        </p>
+      </aside>
+    )}
+  </section>
+
+  <div class="wrap block">
+    <TopicIndex animate />
+  </div>
+
+  <section class="wrap block" aria-labelledby="latest-title">
+    <div class="section-head">
+      <h2 id="latest-title">Latest entries</h2>
+      <a class="sans" href="/writing/">All writing</a>
+    </div>
+    <PostList posts={posts} />
+  </section>
+
+  <div class="wrap block">
+    <Newsletter />
+  </div>
+</Base>
+
+<style>
+  .hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1.9fr) minmax(16rem, 1fr);
+    gap: 3rem 4rem;
+    align-items: end;
+    padding-top: clamp(2.5rem, 8vw, 6.5rem);
+    padding-bottom: clamp(2.5rem, 6vw, 4.5rem);
+  }
+  h1 {
+    margin: 0;
+    font-size: var(--step-4);
+    font-weight: 400;
+    line-height: 1.02;
+    letter-spacing: -0.025em;
+    font-variation-settings: 'opsz' 72;
+    max-width: 14ch;
+  }
+  .lede {
+    margin: 1.6rem 0 0;
+    max-width: 34rem;
+    font-size: var(--step-1);
+    line-height: 1.45;
+    color: var(--ink-soft);
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.8rem 1.6rem;
+    margin: 2rem 0 0;
+    font-size: 1rem;
+  }
+  .actions .primary {
+    color: var(--paper);
+    background: var(--green);
+    text-decoration: none;
+    padding: 0.7rem 1.15rem;
+    border-radius: 3px;
+    font-weight: 600;
+  }
+  .actions .primary:hover { background: color-mix(in srgb, var(--green) 85%, var(--ink)); }
+
+  .now {
+    border-left: 1px solid var(--red);
+    padding-left: 1.4rem;
+  }
+  .now h2 {
+    margin: 0 0 0.8rem;
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--red);
+    letter-spacing: 0;
+  }
+  dl { margin: 0; }
+  dl div + div { margin-top: 0.75rem; }
+  dt {
+    font-family: var(--sans);
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--green);
+  }
+  dd {
+    margin: 0.1rem 0 0;
+    font-size: 1rem;
+    line-height: 1.45;
+    color: var(--ink-soft);
+  }
+  .now-foot {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.2rem 1rem;
+    margin: 1rem 0 0;
+    font-size: 0.85rem;
+  }
+  .now-foot span { color: var(--ink-faint); }
+
+  .block { margin-top: clamp(3rem, 7vw, 5rem); }
+  .section-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--green);
+    padding-bottom: 0.6rem;
+  }
+  .section-head h2 {
+    margin: 0;
+    font-size: var(--step-2);
+    font-style: italic;
+    font-weight: 400;
+  }
+  .section-head a { font-size: 0.95rem; }
+
+  @media (max-width: 52rem) {
+    .hero { grid-template-columns: 1fr; align-items: start; }
+  }
+</style>

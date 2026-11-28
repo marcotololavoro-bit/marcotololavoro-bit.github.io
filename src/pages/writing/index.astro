@@ -1,0 +1,92 @@
+---
+import Base from '../../layouts/Base.astro';
+import PostList from '../../components/PostList.astro';
+import Newsletter from '../../components/Newsletter.astro';
+import { getPosts } from '../../lib/posts';
+
+const posts = await getPosts();
+const count = (k: string) => posts.filter((p) => p.data.kind === k).length;
+const filters = [
+  { kind: 'all', label: 'All', n: posts.length },
+  { kind: 'essay', label: 'Essays', n: count('essay') },
+  { kind: 'note', label: 'Notes', n: count('note') },
+  { kind: 'analysis', label: 'Analyses', n: count('analysis') },
+];
+---
+
+<Base title="Writing" description="Every essay, note and company analysis, newest first.">
+  <div class="wrap page">
+    <header class="page-head">
+      <h1>Writing</h1>
+      <p class="lede">Essays try to answer one question properly. Notes keep something small I learned. Analyses take a single company or industry apart.</p>
+    </header>
+
+    <div class="filters sans" role="group" aria-label="Filter by kind">
+      {filters.map((f, i) => (
+        <button type="button" data-filter={f.kind} aria-pressed={i === 0 ? 'true' : 'false'}>
+          {f.label} <span class="n">{f.n}</span>
+        </button>
+      ))}
+    </div>
+
+    <PostList posts={posts} />
+
+    <div class="nl"><Newsletter /></div>
+  </div>
+</Base>
+
+<script>
+  const buttons = document.querySelectorAll<HTMLButtonElement>('[data-filter]');
+  const items = document.querySelectorAll<HTMLElement>('.posts [data-kind]');
+  buttons.forEach((btn) =>
+    btn.addEventListener('click', () => {
+      const f = btn.dataset.filter;
+      buttons.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+      items.forEach((li) => {
+        li.hidden = f !== 'all' && li.dataset.kind !== f;
+      });
+    }),
+  );
+</script>
+
+<style>
+  .page { padding-top: clamp(2rem, 6vw, 4.5rem); }
+  .page-head h1 {
+    margin: 0;
+    font-size: var(--step-4);
+    font-weight: 400;
+    letter-spacing: -0.025em;
+  }
+  .lede {
+    margin: 1rem 0 0;
+    max-width: 36rem;
+    font-size: var(--step-1);
+    line-height: 1.45;
+    color: var(--ink-soft);
+  }
+  .filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin: 2.5rem 0 0;
+    padding-bottom: 0.8rem;
+    border-bottom: 1px solid var(--green);
+  }
+  .filters button {
+    font: inherit;
+    font-size: 0.9rem;
+    padding: 0.4rem 0.8rem;
+    border-radius: 999px;
+    border: 1px solid var(--rule);
+    background: transparent;
+    color: var(--ink-soft);
+    cursor: pointer;
+  }
+  .filters button[aria-pressed='true'] {
+    background: var(--green);
+    border-color: var(--green);
+    color: var(--paper);
+  }
+  .n { opacity: 0.65; font-variant-numeric: tabular-nums; }
+  .nl { margin-top: 4rem; }
+</style>

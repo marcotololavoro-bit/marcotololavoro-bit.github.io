@@ -1,0 +1,236 @@
+---
+import { render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Newsletter from '../../components/Newsletter.astro';
+import { SITE } from '../../site.config';
+import { topicBySlug } from '../../data/topics';
+import { getPosts, KIND_LABEL, formatDate, isoDate, readingMinutes, postUrl, type Post } from '../../lib/posts';
+
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  return posts.map((post, i) => ({
+    params: { slug: post.id },
+    props: { post, newer: posts[i - 1], older: posts[i + 1] },
+  }));
+}
+
+interface Props {
+  post: Post;
+  newer?: Post;
+  older?: Post;
+}
+const { post, newer, older } = Astro.props;
+const { Content } = await render(post);
+const d = post.data;
+const minutes = readingMinutes(post.body);
+const url = new URL(postUrl(post), Astro.site).toString();
+const share = {
+  linkedin: `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(url)}`,
+  x: `https://x.com/intent/post?url=${encodeURIComponent(url)}&text=${encodeURIComponent(d.title)}`,
+};
+---
+
+<Base title={d.title} description={d.description} type="article" published={d.date} updated={d.updated}>
+  <article class="wrap entry">
+    <header class="entry-head">
+      <p class="kind sans">{KIND_LABEL[d.kind]}</p>
+      <h1>{d.title}</h1>
+      <p class="dek">{d.description}</p>
+    </header>
+
+    <div class="sheet">
+      <aside class="margin sans" aria-label="About this entry">
+        <dl>
+          <div>
+            <dt>Written</dt>
+            <dd><time datetime={isoDate(d.date)}>{formatDate(d.date)}</time></dd>
+          </div>
+          {d.updated && (
+            <div>
+              <dt>Revised</dt>
+              <dd><time datetime={isoDate(d.updated)}>{formatDate(d.updated)}</time></dd>
+            </div>
+          )}
+          <div>
+            <dt>Reading time</dt>
+            <dd>{minutes} min</dd>
+          </div>
+          {d.topics.length > 0 && (
+            <div>
+              <dt>Filed under</dt>
+              <dd>
+                <ul>
+                  {d.topics.map((t) => (
+                    <li><a href={`/topics/${t}/`}>{topicBySlug(t)?.name ?? t}</a></li>
+                  ))}
+                </ul>
+              </dd>
+            </div>
+          )}
+        </dl>
+      </aside>
+
+      <div class="body">
+        <div class="prose">
+          <Content />
+        </div>
+
+        <footer class="entry-foot">
+          <hr class="double-rule" />
+          <div class="share sans">
+            <span>Share this entry</span>
+            <a href={share.linkedin} target="_blank" rel="noopener">LinkedIn</a>
+            <a href={share.x} target="_blank" rel="noopener">X</a>
+            <button type="button" class="copy" data-url={url}>Copy link</button>
+          </div>
+          {SITE.kofi && (
+            <p class="tip">
+              If this was useful, you can <a href={`https://ko-fi.com/${SITE.kofi}`}>buy me a coffee</a>. It pays for books and data.
+            </p>
+          )}
+        </footer>
+      </div>
+    </div>
+
+    <nav class="pager sans" aria-label="More entries">
+      {older ? (
+        <a class="older" href={postUrl(older)}><span>Older</span>{older.data.title}</a>
+      ) : <span />}
+      {newer && (
+        <a class="newer" href={postUrl(newer)}><span>Newer</span>{newer.data.title}</a>
+      )}
+    </nav>
+
+    <div class="nl"><Newsletter /></div>
+  </article>
+</Base>
+
+<script>
+  document.querySelectorAll<HTMLButtonElement>('.copy').forEach((btn) =>
+    btn.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(btn.dataset.url ?? location.href);
+        btn.textContent = 'Link copied';
+      } catch {
+        btn.textContent = 'Copy failed, use the address bar';
+      }
+    }),
+  );
+</script>
+
+<style>
+  .entry { padding-top: clamp(2rem, 6vw, 4.5rem); }
+  .entry-head {
+    max-width: 50rem;
+    margin-left: calc(11rem + 2.5rem);
+  }
+  .kind {
+    margin: 0 0 0.9rem;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--red);
+  }
+  h1 {
+    margin: 0;
+    font-size: var(--step-4);
+    font-weight: 400;
+    line-height: 1.05;
+    letter-spacing: -0.025em;
+    font-variation-settings: 'opsz' 72;
+  }
+  .dek {
+    margin: 1.2rem 0 0;
+    max-width: 36rem;
+    font-size: var(--step-1);
+    line-height: 1.45;
+    color: var(--ink-soft);
+  }
+
+  /* Notebook sheet: metadata in the margin, a red margin rule, the text. */
+  .sheet {
+    display: grid;
+    grid-template-columns: 11rem minmax(0, 1fr);
+    column-gap: 2.5rem;
+    margin-top: 3rem;
+  }
+  .margin {
+    font-size: 0.85rem;
+    color: var(--ink-soft);
+    text-align: right;
+    padding-top: 0.35rem;
+  }
+  .margin dl {
+    position: sticky;
+    top: 2rem;
+    margin: 0;
+  }
+  .margin div + div { margin-top: 1rem; }
+  .margin dt { color: var(--ink-faint); }
+  .margin dd { margin: 0.1rem 0 0; color: var(--ink); }
+  .margin ul { list-style: none; margin: 0; padding: 0; }
+  .body {
+    border-left: 1px solid var(--red);
+    padding-left: 2.5rem;
+  }
+
+  .entry-foot { margin-top: 3.5rem; max-width: var(--measure); }
+  .share {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem 1.2rem;
+    margin-top: 1rem;
+    font-size: 0.9rem;
+  }
+  .share span { color: var(--ink-faint); }
+  .copy {
+    font: inherit;
+    color: var(--green);
+    background: none;
+    border: 0;
+    padding: 0;
+    cursor: pointer;
+    text-decoration: underline;
+    text-decoration-color: color-mix(in srgb, var(--brass) 70%, transparent);
+    text-underline-offset: 0.18em;
+  }
+  .tip { margin: 1.2rem 0 0; font-size: 1rem; color: var(--ink-soft); }
+
+  .pager {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2rem;
+    margin-top: 4rem;
+    padding-top: 1.2rem;
+    border-top: 1px solid var(--rule);
+  }
+  .pager a {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    text-decoration: none;
+    font-size: 1rem;
+    color: var(--green);
+  }
+  .pager a span { font-size: 0.8rem; color: var(--ink-faint); }
+  .pager .newer { text-align: right; }
+  .nl { margin-top: 3rem; }
+
+  @media (max-width: 56rem) {
+    .entry-head { margin-left: 0; }
+    .sheet { grid-template-columns: 1fr; margin-top: 2rem; }
+    .margin {
+      text-align: left;
+      padding: 0 0 1.5rem;
+    }
+    .margin dl {
+      position: static;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem 1.8rem;
+    }
+    .margin div + div { margin-top: 0; }
+    .margin ul { display: flex; flex-wrap: wrap; gap: 0 0.8rem; }
+    .body { padding-left: 1.2rem; }
+  }
+</style>

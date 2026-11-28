@@ -1,0 +1,60 @@
+---
+import { SITE } from '../site.config';
+const links = [
+  { href: SITE.linkedin, label: 'LinkedIn' },
+  { href: SITE.github, label: 'GitHub' },
+  { href: SITE.x, label: 'X' },
+  { href: SITE.email ? `mailto:${SITE.email}` : '', label: 'Email' },
+  { href: '/rss.xml', label: 'RSS' },
+  { href: '/support/', label: 'Support this work' },
+].filter((l) => l.href);
+const year = new Date().getFullYear();
+---
+
+<footer class="site-footer wrap">
+  <hr class="double-rule" />
+  <div class="footer-body">
+    <p class="colophon">
+      {SITE.publication} is {SITE.name}'s public notebook, written from {SITE.location}. Updated whenever I learn something worth keeping.
+    </p>
+    <ul class="footer-links">
+      {links.map((l) => <li><a href={l.href}>{l.label}</a></li>)}
+    </ul>
+  </div>
+  <p class="copy">© {year} {SITE.name}</p>
+</footer>
+
+<style>
+  .site-footer { margin-top: 6rem; padding-bottom: 2.5rem; }
+  .footer-body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 1.5rem 3rem;
+    padding-top: 1.5rem;
+  }
+  .colophon {
+    margin: 0;
+    max-width: 30rem;
+    color: var(--ink-soft);
+    font-size: 1rem;
+  }
+  .footer-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.3rem 1.2rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    font-family: var(--sans);
+    font-size: 0.9rem;
+  }
+  .copy {
+    margin: 1.5rem 0 0;
+    font-family: var(--sans);
+    font-size: 0.8rem;
+    color: var(--ink-faint);
+  }
+  @media (max-width: 40rem) {
+    .footer-body { grid-template-columns: 1fr; }
+  }
+</style>

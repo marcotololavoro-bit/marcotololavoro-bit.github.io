@@ -1,0 +1,60 @@
+---
+import Base from '../../layouts/Base.astro';
+import PostList from '../../components/PostList.astro';
+import { TOPICS, type Topic } from '../../data/topics';
+import { getPosts, type Post } from '../../lib/posts';
+
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  return TOPICS.map((topic) => ({
+    params: { topic: topic.slug },
+    props: { topic, posts: posts.filter((p) => p.data.topics.includes(topic.slug)) },
+  }));
+}
+
+interface Props {
+  topic: Topic;
+  posts: Post[];
+}
+const { topic, posts } = Astro.props;
+---
+
+<Base title={topic.name} description={topic.blurb}>
+  <div class="wrap page">
+    <p class="crumb sans"><a href="/topics/">Index</a></p>
+    <h1>{topic.name}</h1>
+    <p class="lede">{topic.blurb}</p>
+    <div class="list">
+      {posts.length > 0 ? (
+        <PostList posts={posts} />
+      ) : (
+        <p class="empty">
+          Nothing filed under {topic.name.toLowerCase()} yet. It's on the list. If there's a question you'd like me to start with, <a href="/about/">tell me</a>.
+        </p>
+      )}
+    </div>
+  </div>
+</Base>
+
+<style>
+  .page { padding-top: clamp(2rem, 6vw, 4.5rem); }
+  .crumb { margin: 0 0 0.8rem; font-size: 0.9rem; }
+  h1 {
+    margin: 0;
+    font-size: var(--step-4);
+    font-weight: 400;
+    letter-spacing: -0.025em;
+  }
+  .lede {
+    margin: 1rem 0 0;
+    max-width: 36rem;
+    font-size: var(--step-1);
+    line-height: 1.45;
+    color: var(--ink-soft);
+  }
+  .list {
+    margin-top: 2.5rem;
+    border-top: 1px solid var(--green);
+  }
+  .empty { color: var(--ink-soft); max-width: 36rem; padding-top: 1.2rem; }
+</style>

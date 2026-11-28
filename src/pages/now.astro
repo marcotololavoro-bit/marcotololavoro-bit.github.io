@@ -1,0 +1,40 @@
+---
+import { getEntry, render } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import { formatDate, isoDate } from '../lib/posts';
+
+const page = await getEntry('pages', 'now');
+if (!page) throw new Error('Missing src/content/pages/now.md');
+const { Content } = await render(page);
+---
+
+<Base title="Now" description={page.data.description}>
+  <div class="wrap page">
+    <h1>Now</h1>
+    {page.data.updated && (
+      <p class="stamp sans">Updated <time datetime={isoDate(page.data.updated)}>{formatDate(page.data.updated)}</time></p>
+    )}
+    <div class="sheet prose">
+      <Content />
+    </div>
+  </div>
+</Base>
+
+<style>
+  .page { padding-top: clamp(2rem, 6vw, 4.5rem); }
+  h1 {
+    margin: 0;
+    font-size: var(--step-4);
+    font-weight: 400;
+    letter-spacing: -0.025em;
+  }
+  .stamp { margin: 0.6rem 0 0; font-size: 0.9rem; color: var(--red); }
+  .sheet {
+    margin-top: 2.5rem;
+    border-left: 1px solid var(--red);
+    padding-left: 2rem;
+    max-width: calc(var(--measure) + 2rem);
+  }
+  .sheet :global(p strong) { color: var(--green); }
+  @media (max-width: 40rem) { .sheet { padding-left: 1.2rem; } }
+</style>

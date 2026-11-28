@@ -1,0 +1,126 @@
+---
+import { getIndex, groupByLetter } from '../lib/posts';
+
+interface Props {
+  animate?: boolean;
+}
+const { animate = false } = Astro.props;
+const index = await getIndex();
+const groups = groupByLetter(index);
+const written = index.filter((t) => t.count > 0).length;
+---
+
+<section class:list={['index', { animate }]} aria-labelledby="index-title">
+  <div class="index-head">
+    <h2 id="index-title">Index</h2>
+    <p class="index-key sans">
+      {written} of {index.length} fields written about so far. The number is how many entries each one has.
+    </p>
+  </div>
+  <div class="index-body">
+    {groups.map((g, gi) => (
+      <div class="group" style={`--i:${gi}`}>
+        <span class="letter" aria-hidden="true">{g.letter}</span>
+        <ul>
+          {g.entries.map((t) => (
+            <li class:list={{ empty: t.count === 0 }}>
+              <a href={`/topics/${t.slug}/`} title={t.blurb}>
+                {t.name}
+                {t.count > 0 ? (
+                  <span class="count">, {t.count}</span>
+                ) : (
+                  <span class="visually-hidden">, nothing written yet</span>
+                )}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    ))}
+  </div>
+</section>
+
+<style>
+  .index-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.4rem 2rem;
+    border-bottom: 1px solid var(--green);
+    padding-bottom: 0.6rem;
+  }
+  .index-head h2 {
+    margin: 0;
+    font-size: var(--step-2);
+    font-style: italic;
+    font-weight: 400;
+  }
+  .index-key {
+    margin: 0;
+    font-size: 0.875rem;
+    color: var(--ink-soft);
+  }
+  .index-body {
+    columns: 3 14rem;
+    column-gap: 3rem;
+    column-rule: 1px solid var(--rule);
+    padding-top: 1.6rem;
+  }
+  .group {
+    break-inside: avoid;
+    display: grid;
+    grid-template-columns: 2.4rem 1fr;
+    align-items: start;
+    padding-bottom: 1.1rem;
+  }
+  .letter {
+    font-family: var(--serif);
+    font-size: 2.1rem;
+    line-height: 1;
+    color: var(--brass);
+    font-weight: 400;
+    padding-top: 0.1rem;
+  }
+  ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  li { line-height: 1.45; }
+  li a {
+    color: var(--ink);
+    text-decoration: none;
+    font-size: 1.15rem;
+  }
+  li a:hover {
+    color: var(--green);
+    text-decoration: underline;
+    text-decoration-color: var(--brass);
+  }
+  .count {
+    font-variant-numeric: oldstyle-nums;
+    color: var(--red);
+  }
+  li.empty a { color: var(--ink-faint); }
+  li.empty a:hover { color: var(--ink-soft); }
+
+  /* The one orchestrated moment: the index fills in, letter by letter. */
+  @media (prefers-reduced-motion: no-preference) {
+    .animate .group {
+      animation: ink-in 700ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+      animation-delay: calc(var(--i) * 45ms + 150ms);
+    }
+    @keyframes ink-in {
+      from { opacity: 0; filter: blur(3px); }
+      to { opacity: 1; filter: blur(0); }
+    }
+  }
+
+  @media (max-width: 40rem) {
+    .index-body { columns: 2; column-gap: 1.2rem; }
+    .group { grid-template-columns: 1.7rem 1fr; }
+    .letter { font-size: 1.6rem; }
+    li a { font-size: 1.02rem; }
+  }
+</style>

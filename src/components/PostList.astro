@@ -1,0 +1,80 @@
+---
+import { KIND_LABEL, shortDate, isoDate, postUrl, type Post } from '../lib/posts';
+import { topicBySlug } from '../data/topics';
+
+interface Props {
+  posts: Post[];
+}
+const { posts } = Astro.props;
+const topicNames = (slugs: string[]) =>
+  slugs.map((s) => topicBySlug(s)?.name ?? s).join(', ');
+---
+
+{posts.length === 0 ? (
+  <p class="empty sans">Nothing here yet. The first entry is on its way.</p>
+) : (
+  <ol class="posts" reversed>
+    {posts.map((p) => (
+      <li class="post" data-kind={p.data.kind}>
+        <time class="date sans" datetime={isoDate(p.data.date)}>{shortDate(p.data.date)}</time>
+        <div class="main">
+          <h3 class="title"><a href={postUrl(p)}>{p.data.title}</a></h3>
+          <p class="desc">{p.data.description}</p>
+          <p class="meta sans">
+            {KIND_LABEL[p.data.kind]}
+            {p.data.topics.length > 0 && <> in {topicNames(p.data.topics)}</>}
+          </p>
+        </div>
+      </li>
+    ))}
+  </ol>
+)}
+
+<style>
+  .posts {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .post {
+    display: grid;
+    grid-template-columns: 7.5rem minmax(0, 1fr);
+    gap: 0.2rem 2rem;
+    padding-block: 1.3rem;
+    border-bottom: 1px solid var(--rule);
+  }
+  .date {
+    font-size: 0.85rem;
+    color: var(--ink-faint);
+    font-variant-numeric: tabular-nums;
+    padding-top: 0.35rem;
+  }
+  .title {
+    margin: 0;
+    font-size: var(--step-1);
+    font-weight: 500;
+  }
+  .title a {
+    color: var(--green);
+    text-decoration: none;
+  }
+  .title a:hover {
+    text-decoration: underline;
+    text-decoration-color: var(--brass);
+  }
+  .desc {
+    margin: 0.3rem 0 0;
+    color: var(--ink-soft);
+    max-width: 38rem;
+  }
+  .meta {
+    margin: 0.45rem 0 0;
+    font-size: 0.85rem;
+    color: var(--brass);
+  }
+  .empty { color: var(--ink-soft); }
+  @media (max-width: 40rem) {
+    .post { grid-template-columns: 1fr; }
+    .date { padding-top: 0; }
+  }
+</style>
