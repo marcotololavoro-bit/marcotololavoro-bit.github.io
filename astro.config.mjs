@@ -4,7 +4,7 @@ import mdx from '@astrojs/mdx';
 import sitemap from '@astrojs/sitemap';
 
 export default defineConfig({
-    site: 'https://marcotololavoro-bit.github.io',
+    site: 'https://marcotolosano.github.io',
     integrations: [mdx(), sitemap()],
     markdown: {
           shikiConfig: { theme: 'github-light' },
