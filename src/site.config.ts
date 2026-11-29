@@ -6,8 +6,8 @@ export const SITE = {
   // Your name as it should appear on the site and in Google.
   name: 'Marco',
   // Name of the publication (the "notebook" itself).
-  publication: 'Commonplace',
-  title: 'Marco — Commonplace',
+  publication: 'marcotolosano.it',
+  title: 'marcotolosano.it',
   description:
     'Essays, notes and company analyses by Marco, an economics and finance student in Turin who is trying to understand a little bit of everything.',
   lang: 'en',
